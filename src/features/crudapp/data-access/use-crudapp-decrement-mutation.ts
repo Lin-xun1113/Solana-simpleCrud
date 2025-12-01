@@ -1,23 +1,29 @@
-import { CrudappAccount, getDecrementInstruction } from '@project/anchor'
+import { JournalEntryAccount, getDeleteJournalEntryInstructionAsync } from '@project/anchor'
 import { useMutation } from '@tanstack/react-query'
 import { UiWalletAccount, useWalletUiSigner } from '@wallet-ui/react'
 import { useWalletUiSignAndSend } from '@wallet-ui/react-gill'
 import { toastTx } from '@/components/toast-tx'
 import { useCrudappAccountsInvalidate } from './use-crudapp-accounts-invalidate'
 
-export function useCrudappDecrementMutation({
+export function useDeleteJournalEntryMutation({
   account,
-  crudapp,
+  entry,
 }: {
   account: UiWalletAccount
-  crudapp: CrudappAccount
+  entry: JournalEntryAccount
 }) {
   const invalidateAccounts = useCrudappAccountsInvalidate()
   const signer = useWalletUiSigner({ account })
   const signAndSend = useWalletUiSignAndSend()
 
   return useMutation({
-    mutationFn: async () => await signAndSend(getDecrementInstruction({ crudapp: crudapp.address }), signer),
+    mutationFn: async () => {
+      const instruction = await getDeleteJournalEntryInstructionAsync({
+        owner: signer,
+        title: entry.data.title,
+      })
+      return await signAndSend(instruction, signer)
+    },
     onSuccess: async (tx) => {
       toastTx(tx)
       await invalidateAccounts()

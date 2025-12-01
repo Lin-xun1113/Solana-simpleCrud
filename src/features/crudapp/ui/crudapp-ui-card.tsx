@@ -1,27 +1,24 @@
-import { CrudappAccount } from '@project/anchor'
+import { JournalEntryAccount } from '@project/anchor'
 import { ellipsify, UiWalletAccount } from '@wallet-ui/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { AppExplorerLink } from '@/components/app-explorer-link'
-import { CrudappUiButtonClose } from './crudapp-ui-button-close'
-import { CrudappUiButtonDecrement } from './crudapp-ui-button-decrement'
-import { CrudappUiButtonIncrement } from './crudapp-ui-button-increment'
-import { CrudappUiButtonSet } from './crudapp-ui-button-set'
+import { JournalEntryButtonUpdate } from './crudapp-ui-button-increment'
+import { JournalEntryButtonDelete } from './crudapp-ui-button-decrement'
 
-export function CrudappUiCard({ account, crudapp }: { account: UiWalletAccount; crudapp: CrudappAccount }) {
+export function JournalEntryCard({ account, entry }: { account: UiWalletAccount; entry: JournalEntryAccount }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Crudapp: {crudapp.data.count}</CardTitle>
+        <CardTitle>{entry.data.title}</CardTitle>
         <CardDescription>
-          Account: <AppExplorerLink address={crudapp.address} label={ellipsify(crudapp.address)} />
+          <AppExplorerLink address={entry.address} label={ellipsify(entry.address)} />
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex gap-4 justify-evenly">
-          <CrudappUiButtonIncrement account={account} crudapp={crudapp} />
-          <CrudappUiButtonSet account={account} crudapp={crudapp} />
-          <CrudappUiButtonDecrement account={account} crudapp={crudapp} />
-          <CrudappUiButtonClose account={account} crudapp={crudapp} />
+        <p className="mb-4 text-gray-600 dark:text-gray-300">{entry.data.body}</p>
+        <div className="flex gap-4 justify-end">
+          <JournalEntryButtonUpdate account={account} entry={entry} />
+          <JournalEntryButtonDelete account={account} entry={entry} />
         </div>
       </CardContent>
     </Card>

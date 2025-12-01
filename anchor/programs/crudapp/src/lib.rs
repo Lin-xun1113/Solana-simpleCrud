@@ -2,69 +2,95 @@
 
 use anchor_lang::prelude::*;
 
-declare_id!("Count3AcZucFDPSFBAeHkQ6AvttieKUkyJ8HiQGhQwe");
+declare_id!("78TLUkd8DL87ha4JB7DVG2G8dLXKpfaRfdnHJTgUsWct");
 
 #[program]
 pub mod crudapp {
     use super::*;
 
-    pub fn close(_ctx: Context<CloseCrudapp>) -> Result<()> {
+    pub fn create_journal_entry(
+        ctx: Context<CreateEntry>,
+        title: String,
+        message: String,
+    ) -> Result<()> {
+        let entry = &mut ctx.accounts.entry;
+        entry.owner = ctx.accounts.owner.key();
+        entry.title = title;
+        entry.body = message;
         Ok(())
     }
 
-    pub fn decrement(ctx: Context<Update>) -> Result<()> {
-        ctx.accounts.crudapp.count = ctx.accounts.crudapp.count.checked_sub(1).unwrap();
+    pub fn update_journal_entry(
+        ctx: Context<UpdateEntry>,
+        _title: String,
+        new_message: String,
+    ) -> Result<()> {
+        let entry = &mut ctx.accounts.entry;
+        entry.body = new_message;
         Ok(())
     }
 
-    pub fn increment(ctx: Context<Update>) -> Result<()> {
-        ctx.accounts.crudapp.count = ctx.accounts.crudapp.count.checked_add(1).unwrap();
-        Ok(())
-    }
-
-    pub fn initialize(_ctx: Context<InitializeCrudapp>) -> Result<()> {
-        Ok(())
-    }
-
-    pub fn set(ctx: Context<Update>, value: u8) -> Result<()> {
-        ctx.accounts.crudapp.count = value.clone();
+    pub fn delete_journal_entry(_ctx: Context<DeleteEntry>, _title: String) -> Result<()> {
         Ok(())
     }
 }
 
 #[derive(Accounts)]
-pub struct InitializeCrudapp<'info> {
+#[instruction(title: String)]
+pub struct CreateEntry<'info> {
     #[account(mut)]
-    pub payer: Signer<'info>,
-
+    pub owner: Signer<'info>,
     #[account(
-  init,
-  space = 8 + Crudapp::INIT_SPACE,
-  payer = payer
+        init,
+        payer = owner,
+        space = 8 + JournalEntryState::INIT_SPACE,
+        seeds = [title.as_bytes(), owner.key().as_ref()],
+        bump
     )]
-    pub crudapp: Account<'info, Crudapp>,
+    pub entry: Account<'info, JournalEntryState>,
     pub system_program: Program<'info, System>,
 }
-#[derive(Accounts)]
-pub struct CloseCrudapp<'info> {
-    #[account(mut)]
-    pub payer: Signer<'info>,
 
+#[derive(Accounts)]
+#[instruction(title: String)]
+pub struct UpdateEntry<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
     #[account(
-  mut,
-  close = payer, // close account and return lamports to payer
+        mut,
+        seeds = [title.as_bytes(), owner.key().as_ref()],
+        bump,
+        has_one = owner,
+        realloc = 8 + JournalEntryState::INIT_SPACE,
+        realloc::payer = owner,
+        realloc::zero = true,
     )]
-    pub crudapp: Account<'info, Crudapp>,
+    pub entry: Account<'info, JournalEntryState>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]
-pub struct Update<'info> {
+#[instruction(title: String)]
+pub struct DeleteEntry<'info> {
     #[account(mut)]
-    pub crudapp: Account<'info, Crudapp>,
+    pub owner: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [title.as_bytes(), owner.key().as_ref()],
+        bump,
+        has_one = owner,
+        close = owner,
+    )]
+    pub entry: Account<'info, JournalEntryState>,
+    pub system_program: Program<'info, System>,
 }
 
 #[account]
 #[derive(InitSpace)]
-pub struct Crudapp {
-    count: u8,
+pub struct JournalEntryState {
+    pub owner: Pubkey,
+    #[max_len(50)]
+    pub title: String,
+    #[max_len(1000)]
+    pub body: String,
 }

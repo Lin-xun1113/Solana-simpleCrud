@@ -1,27 +1,27 @@
-import { CrudappUiCard } from './crudapp-ui-card'
-import { useCrudappAccountsQuery } from '@/features/crudapp/data-access/use-crudapp-accounts-query'
+import { JournalEntryCard } from './crudapp-ui-card'
+import { useJournalEntriesQuery } from '@/features/crudapp/data-access/use-crudapp-accounts-query'
 import { UiWalletAccount } from '@wallet-ui/react'
 
-export function CrudappUiList({ account }: { account: UiWalletAccount }) {
-  const crudappAccountsQuery = useCrudappAccountsQuery()
+export function JournalEntryList({ account }: { account: UiWalletAccount }) {
+  const journalEntriesQuery = useJournalEntriesQuery()
 
-  if (crudappAccountsQuery.isLoading) {
+  if (journalEntriesQuery.isLoading) {
     return <span className="loading loading-spinner loading-lg"></span>
   }
 
-  if (!crudappAccountsQuery.data?.length) {
+  if (!journalEntriesQuery.data?.length) {
     return (
       <div className="text-center">
-        <h2 className={'text-2xl'}>No accounts</h2>
-        No accounts found. Initialize one to get started.
+        <h2 className={'text-2xl'}>No journal entries</h2>
+        No entries found. Create one to get started.
       </div>
     )
   }
 
   return (
     <div className="grid lg:grid-cols-2 gap-4">
-      {crudappAccountsQuery.data?.map((crudapp) => (
-        <CrudappUiCard account={account} key={crudapp.address} crudapp={crudapp} />
+      {journalEntriesQuery.data?.map((entry) => (
+        <JournalEntryCard account={account} key={entry.address} entry={entry} />
       ))}
     </div>
   )

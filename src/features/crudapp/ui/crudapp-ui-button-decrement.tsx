@@ -1,15 +1,14 @@
-import { CrudappAccount } from '@project/anchor'
+import { JournalEntryAccount } from '@project/anchor'
 import { UiWalletAccount } from '@wallet-ui/react'
 import { Button } from '@/components/ui/button'
+import { useDeleteJournalEntryMutation } from '../data-access/use-crudapp-decrement-mutation'
 
-import { useCrudappDecrementMutation } from '../data-access/use-crudapp-decrement-mutation'
-
-export function CrudappUiButtonDecrement({ account, crudapp }: { account: UiWalletAccount; crudapp: CrudappAccount }) {
-  const decrementMutation = useCrudappDecrementMutation({ account, crudapp })
+export function JournalEntryButtonDelete({ account, entry }: { account: UiWalletAccount; entry: JournalEntryAccount }) {
+  const deleteMutation = useDeleteJournalEntryMutation({ account, entry })
 
   return (
-    <Button variant="outline" onClick={() => decrementMutation.mutateAsync()} disabled={decrementMutation.isPending}>
-      Decrement
+    <Button variant="destructive" onClick={() => deleteMutation.mutateAsync()} disabled={deleteMutation.isPending}>
+      {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
     </Button>
   )
 }
